@@ -2775,7 +2775,7 @@ def prepare_env():
         __WM_DESKTOP_NAMES__={shlex.quote(':'.join(CompGlobals.desktop_names))}
         __WM_FIRST_DESKTOP_NAME__={shlex.quote(CompGlobals.desktop_names[0])}
         __WM_DESKTOP_NAMES_EXCLUSIVE__={'true' if CompGlobals.cli_desktop_names_exclusive else 'false'}
-        __LOAD_PROFILE__={'true' if have_env_login else 'false'}
+        __LOAD_PROFILE__={'false' if have_env_login else 'true'}
         __OIFS__=" \t\n"
         # random mark for environment dump at the end
         __RANDOM_MARK__={random_mark}
