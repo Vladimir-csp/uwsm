@@ -23,15 +23,10 @@ interaction with its caveats.
 > `feat!: ...`, etc.).
 
 > [!IMPORTANT]
-> v0.26.0 now has special treatment of transient session vars: `XDG_SEAT`,
-> `XDG_SEAT_PATH`, `XDG_SESSION_ID`, `XDG_SESSION_PATH`, `XDG_VTNR`.
-> Those vars are not exported to activation environment(s) since they are highly
-> session-specific. Instead they are fed to compositor unit via
-> `EnvironmentFile=` directive pointing to a runtime file. `uwsm app` will pass
-> them to launched services automatically.
-> Also static unit files are now permanent, and shell code is moved to separate
-> files in libexec dir. Compositor's executable basename will only be auto-added
-> to XDG_CURRENT_DESKTOP if other sources came up empty.
+> Upcoming Systemd 263 will bring tweaked defaults to all `app-*` user units,
+> solidifying their role exclusively for graphical applications. This is a good
+> occasion to simplify uwsm unit structure and get rid of `*-graphical.slice`
+> units. They will be deprecated in uwsm 0.28.x and removed in 0.29.x.
 
 > [!NOTE]
 > It is highly recommended to use
