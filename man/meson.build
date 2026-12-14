@@ -18,6 +18,40 @@ if scdoc.found()
     man_files = man_files + ['ttyautolock.1.scd']
   endif
 
+  # dedicated configuration for templated manpages, so that the shared
+  # configuration object is not modified after being used
+  man_conf = configuration_data()
+  man_conf.set('GSLICESUFFIX', conf.get('GSLICESUFFIX'))
+
+  # deprecated nested slices, mentioned only while they are still shipped
+  if not get_option('simple-slices').allowed()
+    man_conf.set('G_PARAGRAPH', '''
+
+*uwsm* provides custom nested slices for apps to live in and be terminated on
+session end (this feature is being deprecated and will be removed in future
+versions):
+- *app-graphical.slice*
+- *background-graphical.slice*
+- *session-graphical.slice*''')
+  else
+    man_conf.set('G_PARAGRAPH', '')
+  endif
+
+  # these two are generated from templates, configure_file() returns their
+  # build dir locations to be passed to custom_target() by reference
+  generated_man_files = {
+    'uwsm.1.scd': configure_file(
+      input: 'uwsm.1.scd.in',
+      output: 'uwsm.1.scd',
+      configuration: man_conf,
+    ),
+    'uwsm-app.1.scd': configure_file(
+      input: 'uwsm-app.1.scd.in',
+      output: 'uwsm-app.1.scd',
+      configuration: man_conf,
+    ),
+  }
+
   foreach filename : man_files
     topic = filename.split('.')[-3].split('/')[-1]
     section = filename.split('.')[-2]
@@ -25,7 +59,9 @@ if scdoc.found()
 
     custom_target(
       output,
-      input: filename,
+      input: generated_man_files.has_key(filename)
+        ? generated_man_files[filename]
+        : filename,
       output: output,
       command: scdoc_prog,
       install: true,

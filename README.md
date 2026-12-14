@@ -26,7 +26,8 @@ interaction with its caveats.
 > Upcoming Systemd 263 will bring tweaked defaults to all `app-*` user units,
 > solidifying their role exclusively for graphical applications. This is a good
 > occasion to simplify uwsm unit structure and get rid of `*-graphical.slice`
-> units. They will be deprecated in uwsm 0.28.x and removed in 0.29.x.
+> units. They will be deprecated in uwsm 0.28.x, which will have `simple-slices`
+> build option to opt-in and test removal. In 0.29.x they will be removed.
 
 > [!NOTE]
 > It is highly recommended to use
@@ -50,12 +51,9 @@ Uses systemd units and dependencies for startup, operation, and shutdown.
 - Binds to the basic
   [structure](https://systemd.io/DESKTOP_ENVIRONMENTS/#pre-defined-systemd-units)
   of `graphical-session-pre.target`, `graphical-session.target`,
-  `xdg-desktop-autostart.target`.
-- Adds custom nested slices `app-graphical.slice`,
-  `background-graphical.slice`, `session-graphical.slice` to put apps in and
-  terminate them cleanly on exit.
+  `xdg-desktop-autostart.target`. Terminates them cleanly on exit.
 - Provides convenient way of
-  [launching apps into those slices](https://systemd.io/DESKTOP_ENVIRONMENTS/#xdg-standardization-for-applications).
+  [launching apps as units](https://systemd.io/DESKTOP_ENVIRONMENTS/#xdg-standardization-for-applications).
 
 </details>
 
@@ -157,11 +155,9 @@ wayland-wm@${compositor}.service.d/50_custom.conf
 </details>
 
 <details><summary>
-Provides better control of XDG autostart apps.
+Provides control of XDG autostart apps.
 </summary>
 
-- XDG autostart services (`app-*@autostart.service` units) are placed into
-  `app-graphical.slice` that receives stop action before compositor is stopped.
 - Can be mass-controlled via stopping and starting
   `wayland-session-xdg-autostart@${compositor}.target`
 
@@ -171,13 +167,12 @@ Provides better control of XDG autostart apps.
 Tries best to shutdown session cleanly via a net of dependencies between units.
 </summary>
 
-Basic provided unit files (can be transient if project built with
-`static-units=disabled`):
+Basic provided unit files:
 
 ```
-background-graphical.slice
-app-graphical.slice
-session-graphical.slice
+background-graphical.slice (deprecated)
+app-graphical.slice (deprecated)
+session-graphical.slice (deprecated)
 wayland-session-envelope@.target
 wayland-session-pre@.target
 wayland-session-shutdown.target
@@ -545,9 +540,9 @@ would be the default destination, `background.slice` and `session.slice` are
 available for low-priority non-interactive tasks and high-priority
 responsiveness-aware tasks respectively, (see `man systemd.special`)
 
-`uwsm` provides a convenient way of handling this: special nested slices that
-will also receive stop action before
-`wayland-wm@${compositor}.service` shutdown:
+`uwsm` provides nested slices intended for graphical applications, but since
+systemd considers all `app-*` units graphical, they are now deprecated and will
+be removed in future versions:
 
 - `app-graphical.slice` (default destination)
 - `background-graphical.slice`
@@ -890,9 +885,8 @@ Dive
 
 ### Start and bind
 
-Depending on `static-units` build option, units files are provided or generated
-on the fly. Customization drop-ins are always generated if needed. Tweak
-drop-ins can be disabled by `-t` option.
+Customization drop-ins are always generated if needed. Tweak drop-ins can be
+disabled by `-t` option.
 
 Run `uwsm start -o ${compositor}` to populate `systemd/user/` conriguration
 with them and do nothing else (`-o`). Destination rung can be `$XDG_RUNTIME_DIR`
@@ -917,7 +911,7 @@ Basic set of unit files:
   - `wayland-wm-env@.service` - environment preloader service
   - `wayland-wm@.service` - main compositor service
   - `wayland-wm-app-daemon.service` - fast app command generator
-- slices for apps nested in stock systemd user-level slices
+- slices for apps nested in stock systemd user-level slices (deprecated)
   - `app-graphical.slice`
   - `background-graphical.slice`
   - `session-graphical.slice`
@@ -927,7 +921,7 @@ Basic set of unit files:
     various names, path to executable were given on command line, they go here.
 - tweaks
   - `app-@autostart.service.d/slice-tweak.conf` - assigns XDG autostart apps to
-    `app-graphical.slice`
+    `app-graphical.slice` (deprecated)
   - `plasma-xdg-desktop-portal-kde.service.d/order-tweak.conf` - adds ordering
     `After=graphical-session.target` to KDE desktop portal.
 - meta, shutdown, and cleanup units

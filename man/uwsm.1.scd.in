@@ -204,12 +204,7 @@ Finally, *xdg-desktop-autostart.target* is activated.
 ## Inside session
 
 It is highly recommended to configure the compositor or app launcher to launch
-apps as scopes or services in special user session slices (*app.slice*,
-*background.slice*, *session.slice*). *uwsm* provides custom nested slices for
-apps to live in and be terminated on session end:
-- *app-graphical.slice*
-- *background-graphical.slice*
-- *session-graphical.slice*
+apps as scope or service units named with *app-* prefix.@G_PARAGRAPH@
 
 A helper *app* subcommand is provided to handle all the systemd-run invocations
 for you (see _app_ subcommand section).
@@ -411,11 +406,11 @@ Application-to-unit launcher with Desktop Entry support.
 |[     *-s* {*a*,*b*,*s*,_custom_.slice}
 :< Slice selector (default: *a*):
 | 
-:     *a* - *app-graphical.slice*
+:     *a* - *app@GSLICESUFFIX@.slice*
 | 
-:     *b* - *background-graphical.slice*
+:     *b* - *background@GSLICESUFFIX@.slice*
 | 
-:     *s* - *session-graphical.slice*
+:     *s* - *session@GSLICESUFFIX@.slice*
 | 
 :     any slice by full name
 |      *-t* {*scope*,*service*}

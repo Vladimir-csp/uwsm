@@ -21,11 +21,11 @@ daemon's side with the same parser.
 |[ *-s* {*a*,*b*,*s*,_custom_.slice}
 :< Slice selector (default: *a*):
 | 
-:     *a* - *app-graphical.slice*
+:     *a* - *app@GSLICESUFFIX@.slice*
 | 
-:     *b* - *background-graphical.slice*
+:     *b* - *background@GSLICESUFFIX@.slice*
 | 
-:     *s* - *session-graphical.slice*
+:     *s* - *session@GSLICESUFFIX@.slice*
 | 
 :     any slice by full name
 |  *-t* {*scope*,*service*}
