@@ -2083,9 +2083,9 @@ class Args:
                   - {Styles.under}b{Styles.reset}ackground{GSLICESUFFIX}.slice\n
                   - {Styles.under}s{Styles.reset}ession{GSLICESUFFIX}.slice\n
                   - custom by full name\n
-                (default: %(default)s)
+                (default: {"unset" if SIMPLE_SLICES else "a"})
                 """),
-            default="a",
+            default="" if SIMPLE_SLICES else "a",
         )
         app_unit_type_preset = False
         app_unit_type_default = os.getenv("UWSM_APP_UNIT_TYPE", None)
@@ -3661,7 +3661,10 @@ def app(
         slice_name = f"background{GSLICESUFFIX}.slice"
     elif slice_name == "s":
         slice_name = f"session{GSLICESUFFIX}.slice"
-    elif slice_name.endswith(".slice"):
+    elif slice_name == "":
+        # empty, will omit argument
+        pass
+    elif slice_name.endswith(".slice") and len(slice_name) > len(".slice"):
         # slice_name = slice_name
         pass
     else:
@@ -3773,14 +3776,15 @@ def app(
                 )
     for prop in unit_properties:
         final_args.append(f"--property={prop}")
+    if slice_name:
+        final_args.append(f"--slice={slice_name}")
     final_args.extend(
         [
             # add graphical-session.target dep and ordering anyway,
             # since we may be on older systemd without app- defaults,
-            # or lauching unit with custom name.
+            # or launching unit with custom name.
             "--property=After=graphical-session.target",
             "--property=PartOf=graphical-session.target",
-            f"--slice={slice_name}",
             f"--unit={unit_name}",
             f"--description={unit_description}",
             "--quiet",
