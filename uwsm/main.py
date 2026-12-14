@@ -43,6 +43,8 @@ from uwsm.params import (
     SH_BIN,
     WHIPTAIL_BIN,
     PKG_LIBEXEC_DIR,
+    SIMPLE_SLICES,
+    GSLICESUFFIX,
 )
 from uwsm.misc import (
     DebugFlag,
@@ -1572,6 +1574,18 @@ def generate_dropins(rung: str = "runtime"):
 def generate_tweaks(rung: str = "run"):
     "Generates drop-ins for units"
 
+    if SIMPLE_SLICES:
+        service_slice_str, scope_slice_str = "", ""
+    else:
+        service_slice_str = "\n" + dedent("""
+            # also put them in special graphical app slice
+            Slice=app-graphical.slice
+        """)
+        scope_slice_str = "\n" + dedent("""
+            [Scope]
+            # also put them in special graphical app slice
+            Slice=app-graphical.slice
+        """)
     ## tweaks
     # ordering and slicing autostart apps
     update_unit(
@@ -1584,10 +1598,8 @@ def generate_tweaks(rung: str = "run"):
             PartOf=xdg-desktop-autostart.target
             After=xdg-desktop-autostart.target
             [Service]
-            # also put them in special graphical app slice
-            Slice=app-graphical.slice
             EnvironmentFile=-%t/{BIN_NAME}/env_session.conf
-            """),
+            """) + service_slice_str,
         rung=rung,
     )
     # ordering and slicing flatpaks
@@ -1600,10 +1612,7 @@ def generate_tweaks(rung: str = "run"):
             # terminate with session properly
             PartOf=graphical-session.target
             After=graphical-session.target
-            [Scope]
-            # also put them in special graphical app slice
-            Slice=app-graphical.slice
-            """),
+            """) + scope_slice_str,
         rung=rung,
     )
     ## hotfix some portals
@@ -2070,9 +2079,9 @@ class Args:
             metavar="{a,b,s,custom.slice}",
             help=dedent(f"""
                 Slice selector:\n
-                  - {Styles.under}a{Styles.reset}pp-graphical.slice\n
-                  - {Styles.under}b{Styles.reset}ackground-graphical.slice\n
-                  - {Styles.under}s{Styles.reset}ession-graphical.slice\n
+                  - {Styles.under}a{Styles.reset}pp{GSLICESUFFIX}.slice\n
+                  - {Styles.under}b{Styles.reset}ackground{GSLICESUFFIX}.slice\n
+                  - {Styles.under}s{Styles.reset}ession{GSLICESUFFIX}.slice\n
                   - custom by full name\n
                 (default: %(default)s)
                 """),
@@ -3647,11 +3656,11 @@ def app(
         raise RuntimeError(f'Command not found: "{cmdline[0]}"')
 
     if slice_name == "a":
-        slice_name = "app-graphical.slice"
+        slice_name = f"app{GSLICESUFFIX}.slice"
     elif slice_name == "b":
-        slice_name = "background-graphical.slice"
+        slice_name = f"background{GSLICESUFFIX}.slice"
     elif slice_name == "s":
-        slice_name = "session-graphical.slice"
+        slice_name = f"session{GSLICESUFFIX}.slice"
     elif slice_name.endswith(".slice"):
         # slice_name = slice_name
         pass
@@ -3766,6 +3775,11 @@ def app(
         final_args.append(f"--property={prop}")
     final_args.extend(
         [
+            # add graphical-session.target dep and ordering anyway,
+            # since we may be on older systemd without app- defaults,
+            # or lauching unit with custom name.
+            "--property=After=graphical-session.target",
+            "--property=PartOf=graphical-session.target",
             f"--slice={slice_name}",
             f"--unit={unit_name}",
             f"--description={unit_description}",

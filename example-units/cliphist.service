@@ -3,6 +3,7 @@ Description=Clipboard history “manager” for wayland
 Documentation=https://github.com/sentriz/cliphist
 # order startup after WM
 After=graphical-session.target
+PartOf=graphical-session.target
 
 [Service]
 Type=exec
@@ -10,7 +11,6 @@ Type=exec
 ExecCondition=/lib/systemd/systemd-xdg-autostart-condition "wlroots:sway:Wayfire:labwc:Hyprland" ""
 ExecStart=wl-paste --watch cliphist -max-items 10 store
 Restart=on-failure
-Slice=app-graphical.slice
 
 [Install]
 WantedBy=graphical-session.target

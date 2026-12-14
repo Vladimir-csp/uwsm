@@ -3,6 +3,8 @@ Description=Lock session "%I" on VT switch
 Documentation=man:ttyautolock(1) man:loginctl(1)
 Requisite=graphical-session.target
 After=graphical-session.target
+Conflicts=wayland-session-shutdown.target
+Before=wayland-session-shutdown.target
 ConditionPathExists=/sys/class/tty/tty0/active
 
 [Service]
@@ -10,7 +12,7 @@ Type=exec
 ExecCondition=/bin/sh -c "command -v inotifywait > /dev/null"
 ExecStart=ttyautolock %i
 Restart=on-failure
-Slice=background-graphical.slice
+Slice=background@GSLICESUFFIX@.slice
 
 [Install]
 WantedBy=graphical-session.target

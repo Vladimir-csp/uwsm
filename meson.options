@@ -52,6 +52,12 @@ option(
   description: 'canonicalize *-bin options with non-path values into paths during build',
 )
 option(
+  'simple-slices',
+  type: 'feature',
+  value: 'disabled',
+  description: 'drop *-graphical.slice units',
+)
+option(
   'uuctl',
   type: 'feature',
   value: 'disabled',

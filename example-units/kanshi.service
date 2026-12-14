@@ -3,6 +3,7 @@ Description=Kanshi Wayland output manager
 Documentation=man:kanshi(1) man:kanshi(5)
 # order startup after WM
 After=graphical-session.target
+PartOf=graphical-session.target
 
 [Service]
 Type=exec
@@ -11,7 +12,7 @@ ExecCondition=/lib/systemd/systemd-xdg-autostart-condition "wlroots:sway:Wayfire
 ExecStart=/usr/bin/kanshi
 ExecReload=kill -SIGHUP $MAINPID
 Restart=on-failure
-Slice=background-graphical.slice
+Slice=background.slice
 
 [Install]
 WantedBy=graphical-session.target

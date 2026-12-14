@@ -3,6 +3,7 @@ Description=Sway idle and locking handler
 Documentation=man:swayidle(1)
 # order startup after WM
 After=graphical-session.target
+PartOf=graphical-session.target
 
 [Service]
 Type=exec
@@ -11,7 +12,6 @@ ExecCondition=/lib/systemd/systemd-xdg-autostart-condition "wlroots:sway:Wayfire
 # assuming configuration file is used
 ExecStart=swayidle
 Restart=on-failure
-Slice=background-graphical.slice
 
 [Install]
 WantedBy=graphical-session.target

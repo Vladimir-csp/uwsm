@@ -3,6 +3,7 @@ Description=Hyprpaper wallpaper utility for Hyprland
 Documentation=man:hyprpaper(1)
 # order startup after WM
 After=graphical-session.target
+PartOf=graphical-session.target
 
 [Service]
 Type=exec
@@ -10,7 +11,7 @@ Type=exec
 ExecCondition=/lib/systemd/systemd-xdg-autostart-condition "Hyprland" ""
 ExecStart=hyprpaper
 Restart=on-failure
-Slice=background-graphical.slice
+Slice=background.slice
 
 [Install]
 WantedBy=graphical-session.target

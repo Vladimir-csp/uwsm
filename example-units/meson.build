@@ -5,7 +5,6 @@ example_files = [
   'kanshi.desktop',
   'kanshi.service',
   'swayidle.service',
-  'uu2gslice.sh',
   'waybar.desktop',
   'waybar.service',
   'waybar_override.conf',

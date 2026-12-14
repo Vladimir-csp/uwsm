@@ -107,6 +107,14 @@ else
   conf.set('TTYAUTOLOCK_PRESET', 'disable')
 endif
 
+if get_option('simple-slices').allowed()
+  conf.set('SIMPLE_SLICES', 'True')
+  conf.set('GSLICESUFFIX', '')
+else
+  conf.set('SIMPLE_SLICES', 'False')
+  conf.set('GSLICESUFFIX', '-graphical')
+endif
+
 COPY_TO_SUBDIR_SCRIPT = '''
 import os
 import sys

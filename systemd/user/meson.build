@@ -1,16 +1,30 @@
+if not get_option('simple-slices').allowed()
+  install_data(
+    'app-graphical.slice',
+    install_dir: SD_USER_DIR,
+    install_mode: 'rw-r--r--',
+  )
+  install_data(
+    'background-graphical.slice',
+    install_dir: SD_USER_DIR,
+    install_mode: 'rw-r--r--',
+  )
+  install_data(
+    'session-graphical.slice',
+    install_dir: SD_USER_DIR,
+    install_mode: 'rw-r--r--',
+  )
+endif
 install_data(
-  'app-graphical.slice',
-  install_dir: SD_USER_DIR,
+  'app-_defaults_50-uwsm.conf',
+  install_dir: join_paths(SD_USER_DIR, 'app-.scope.d'),
+  rename: '50-uwsm.conf',
   install_mode: 'rw-r--r--',
 )
 install_data(
-  'background-graphical.slice',
-  install_dir: SD_USER_DIR,
-  install_mode: 'rw-r--r--',
-)
-install_data(
-  'session-graphical.slice',
-  install_dir: SD_USER_DIR,
+  'app-_defaults_50-uwsm.conf',
+  install_dir: join_paths(SD_USER_DIR, 'app-.service.d'),
+  rename: '50-uwsm.conf',
   install_mode: 'rw-r--r--',
 )
 install_data(
@@ -78,17 +92,22 @@ configure_file(
   install_dir: SD_USER_DIR,
   install_mode: 'rw-r--r--',
 )
-
 if get_option('fumon').allowed()
-  install_data(
-    'fumon.service',
+  configure_file(
+    input: 'fumon.service.in',
+    output: 'fumon.service',
+    configuration: conf,
+    install: true,
     install_dir: SD_USER_DIR,
     install_mode: 'rw-r--r--',
   )
 endif
 if get_option('ttyautolock').allowed()
-  install_data(
-    'ttyautolock@.service',
+  configure_file(
+    input: 'ttyautolock@.service.in',
+    output: 'ttyautolock@.service',
+    configuration: conf,
+    install: true,
     install_dir: SD_USER_DIR,
     install_mode: 'rw-r--r--',
   )

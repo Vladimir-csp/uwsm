@@ -3,13 +3,15 @@ Description=User unit failure monitor
 Documentation=man:fumon(1) man:busctl(1)
 Requisite=graphical-session.target
 After=graphical-session.target
+Conflicts=wayland-session-shutdown.target
+Before=wayland-session-shutdown.target
 
 [Service]
 Type=exec
 ExecCondition=/bin/sh -c "command -v notify-send > /dev/null"
 ExecStart=fumon
 Restart=on-failure
-Slice=background-graphical.slice
+Slice=background@GSLICESUFFIX@.slice
 
 [Install]
 WantedBy=graphical-session.target

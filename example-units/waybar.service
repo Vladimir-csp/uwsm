@@ -3,6 +3,7 @@ Description=Highly customizable Wayland bar for Sway and Wlroots based composito
 Documentation=man:waybar(5)
 # order startup after WM
 After=graphical-session.target
+PartOf=graphical-session.target
 
 [Service]
 Type=exec
@@ -11,7 +12,6 @@ ExecCondition=/lib/systemd/systemd-xdg-autostart-condition "wlroots:sway:Wayfire
 ExecStart=/usr/bin/waybar
 ExecReload=kill -SIGUSR2 $MAINPID
 Restart=on-failure
-Slice=app-graphical.slice
 
 [Install]
 WantedBy=graphical-session.target
