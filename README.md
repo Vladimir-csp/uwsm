@@ -888,7 +888,7 @@ Dive
 Customization drop-ins are always generated if needed. Tweak drop-ins can be
 disabled by `-t` option.
 
-Run `uwsm start -o ${compositor}` to populate `systemd/user/` conriguration
+Run `uwsm start -o ${compositor}` to populate `systemd/user/` configuration
 with them and do nothing else (`-o`). Destination rung can be `$XDG_RUNTIME_DIR`
 or `$XDG_CONFIG_HOME`, depending on `$UWSM_UNIT_RUNG` or `-U` option. Managed
 files in the other rung are removed.

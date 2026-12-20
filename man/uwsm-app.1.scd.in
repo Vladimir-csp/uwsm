@@ -19,7 +19,7 @@ daemon's side with the same parser.
 # OPTIONS
 
 |[ *-s* {*a*,*b*,*s*,_custom_.slice}
-:< Slice selector (default: *a*):
+:< Slice selector (default: @G_SLICE_DEFAULT@):
 | 
 :     *a* - *app@GSLICESUFFIX@.slice*
 | 
@@ -28,6 +28,8 @@ daemon's side with the same parser.
 :     *s* - *session@GSLICESUFFIX@.slice*
 | 
 :     any slice by full name
+| 
+:     empty to not set slice
 |  *-t* {*scope*,*service*}
 :  Type of unit to launch (default: *scope*, can be preset by
    *UWSM_APP_UNIT_TYPE* env var).

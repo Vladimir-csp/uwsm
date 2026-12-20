@@ -23,6 +23,13 @@ if scdoc.found()
   man_conf = configuration_data()
   man_conf.set('GSLICESUFFIX', conf.get('GSLICESUFFIX'))
 
+  # default slice selector, unset in simple slices mode
+  if get_option('simple-slices').allowed()
+    man_conf.set('G_SLICE_DEFAULT', '*unset*')
+  else
+    man_conf.set('G_SLICE_DEFAULT', '*a*')
+  endif
+
   # deprecated nested slices, mentioned only while they are still shipped
   if not get_option('simple-slices').allowed()
     man_conf.set('G_PARAGRAPH', '''
