@@ -2031,7 +2031,7 @@ class Args:
                 if (
                     capture
                     and arg.startswith("-")
-                    and arg not in ["-s", "-t", "-a", "-u", "-d", "-S", "-T"]
+                    and arg not in ["-s", "-t", "-a", "-u", "-d", "-S", "-x", "-X", "-T"]
                 ):
                     pop_idx.append(idx)
             idx_shift = 0
@@ -2104,6 +2104,59 @@ class Args:
             choices=("scope", "service"),
             default=app_unit_type_default,
             help=f"Type of unit to launch (default: %(default)s, {'was' if app_unit_type_preset else 'can be'} preset by UWSM_APP_UNIT_TYPE env var).",
+        )
+        insert_xsd_default = not SIMPLE_SLICES
+        insert_xsd_preset = False
+        insert_xsd_raw = os.getenv("UWSM_INSERT_XSD", None)
+        if insert_xsd_raw is not None:
+            try:
+                insert_xsd_default = str2bool_plus(insert_xsd_raw)
+                insert_xsd_preset = True
+            except ValueError:
+                print_warning(
+                    f'Expected boolean value from UWSM_INSERT_XSD, got "{insert_xsd_raw}", ignored and set to {insert_xsd_default}.'
+                )
+        del insert_xsd_raw
+        parsers["app_insert_xsd"] = parsers["app"].add_mutually_exclusive_group()
+        parsers["app_insert_xsd"].add_argument(
+            "-x",
+            dest="insert_xsd",
+            action="store_false",
+            default=insert_xsd_default,
+            help="Do not insert Desktop environment name as substring into generated unit name"
+            + (
+                ". Also can be preset with UWSM_INSERT_XSD=false."
+                if insert_xsd_default and not insert_xsd_preset
+                else (
+                    " (default behavior)."
+                    if not insert_xsd_default and not insert_xsd_preset
+                    else (
+                        " (Was preset by UWSM_INSERT_XSD=false)."
+                        if not insert_xsd_default and insert_xsd_preset
+                        else "."
+                    )
+                )
+            ),
+        )
+        parsers["app_insert_xsd"].add_argument(
+            "-X",
+            dest="insert_xsd",
+            action="store_true",
+            default=insert_xsd_default,
+            help=f"Insert Desktop environment name as substring into generated unit name"
+            + (
+                ". Also can be preset with UWSM_INSERT_XSD=true."
+                if not insert_xsd_default and not insert_xsd_preset
+                else (
+                    " (default behavior)."
+                    if insert_xsd_default and not insert_xsd_preset
+                    else (
+                        " (Was preset by UWSM_INSERT_XSD=true)."
+                        if insert_xsd_default and insert_xsd_preset
+                        else "."
+                    )
+                )
+            ),
         )
         parsers["app"].add_argument(
             "-a",
@@ -3352,6 +3405,7 @@ def app(
     app_name,
     unit_name,
     unit_description,
+    insert_xsd,
     unit_properties=None,
     fork=False,
     return_cmdline=False,
@@ -3467,6 +3521,7 @@ def app(
                         app_name,
                         unit_name,
                         unit_description,
+                        insert_xsd=insert_xsd,
                         unit_properties=unit_properties,
                         fork=True,
                         return_cmdline=return_cmdline,
@@ -3673,59 +3728,21 @@ def app(
     if not unit_name:
         # use first XDG_CURRENT_DESKTOP as part of scope name
         # use app command as part of scope name
-        desktop_unit_substring = simple_systemd_escape(
-            sane_split(os.getenv("XDG_CURRENT_DESKTOP", "uwsm"), ":")[0], start=False
-        )
+        if insert_xsd:
+            desktop_unit_substring = "-" + simple_systemd_escape(
+                sane_split(os.getenv("XDG_CURRENT_DESKTOP", "uwsm"), ":")[0],
+                start=False,
+            )
+        else:
+            desktop_unit_substring = ""
         cmd_unit_substring = simple_systemd_escape(
             app_name or os.path.basename(cmdline[0]), start=False
         )
 
-        ## cut unit name to fit unit name in 255 chars
-        # length of parts except cmd_unit_substring
-        l_static = len("app---DEADBEEF.") + len(app_unit_type)
-        l_all = l_static + len(desktop_unit_substring)
-        # if other parts already halfway too long, this means desktop_unit_substring needs some trimming
-        if l_all > 127:
-            # reduce to 127
-            l_check = l_static
-            fragments = re.split(r"(\\x..)", desktop_unit_substring)
-            desktop_unit_substring = ""
-            for fragment in fragments:
-                if len(fragment) + l_check < 127:
-                    desktop_unit_substring = desktop_unit_substring + fragment
-                    l_check += len(fragment)
-                else:
-                    if fragment.startswith(r"\x"):
-                        break
-                    desktop_unit_substring = (
-                        desktop_unit_substring + fragment[0 : 127 - l_check]
-                    )
-                    break
-
-        l_all = l_static + len(desktop_unit_substring) + len(cmd_unit_substring)
-
-        # now cut cmd_unit_substring if too long
-        if l_all > 255:
-            # reduce to 255
-            l_check = l_static + len(desktop_unit_substring)
-            fragments = re.split(r"(\\x..)", cmd_unit_substring)
-            cmd_unit_substring = ""
-            for fragment in fragments:
-                if len(fragment) + l_check < 255:
-                    cmd_unit_substring = cmd_unit_substring + fragment
-                    l_check += len(fragment)
-                else:
-                    if fragment.startswith(r"\x"):
-                        break
-                    cmd_unit_substring = (
-                        cmd_unit_substring + fragment[0 : 255 - l_check]
-                    )
-                    break
-
         if app_unit_type == "scope":
-            unit_name = f"app-{desktop_unit_substring}-{cmd_unit_substring}-{random_hex(8)}.{app_unit_type}"
+            unit_name = f"app{desktop_unit_substring}-{cmd_unit_substring}-{random_hex(8)}.{app_unit_type}"
         elif app_unit_type == "service":
-            unit_name = f"app-{desktop_unit_substring}-{cmd_unit_substring}@{random_hex(8)}.{app_unit_type}"
+            unit_name = f"app{desktop_unit_substring}-{cmd_unit_substring}@{random_hex(8)}.{app_unit_type}"
         else:
             raise ValueError(f'Invalid app_unit_type "{app_unit_type}"')
 
@@ -3734,10 +3751,9 @@ def app(
             raise ValueError(
                 f'Only ".{app_unit_type}" is supported as unit suffix for {app_unit_type} unit type'
             )
-        if len(unit_name) > 255:
-            raise ValueError(
-                f"Unit name is too long ({len(unit_name)} > 255): {unit_name}"
-            )
+
+    if len(unit_name) > 255:
+        raise ValueError(f"Unit name is too long ({len(unit_name)} > 255): {unit_name}")
 
     # compose arguments
     final_args = ["systemd-run", "--user"]
@@ -3959,6 +3975,7 @@ def app_daemon():
                 app_name=args.parsed.app_name,
                 unit_name=args.parsed.unit_name,
                 unit_description=args.parsed.unit_description,
+                insert_xsd=args.parsed.insert_xsd,
                 unit_properties=args.parsed.unit_properties,
                 return_cmdline=True,
             )
@@ -5034,6 +5051,7 @@ def main():
                 app_name=Args.parsed.app_name,
                 unit_name=Args.parsed.unit_name,
                 unit_description=Args.parsed.unit_description,
+                insert_xsd=Args.parsed.insert_xsd,
                 unit_properties=Args.parsed.unit_properties,
                 silent=Args.parsed.silent,
             )
