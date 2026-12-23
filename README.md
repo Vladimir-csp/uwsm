@@ -25,9 +25,11 @@ interaction with its caveats.
 > [!IMPORTANT]
 > Upcoming Systemd 263 will bring tweaked defaults to all `app-*` user units,
 > solidifying their role exclusively for graphical applications. This is a good
-> occasion to simplify uwsm unit structure and get rid of `*-graphical.slice`
-> units. They will be deprecated in uwsm 0.28.x, which will have `simple-slices`
-> build option to opt-in and test removal. In 0.29.x they will be removed.
+> occasion to simplify uwsm unit structure, deprecate `*-graphical.slice`
+> units, and remove Desktop environment name from app Unit IDs.
+> v0.28.x will add `-x/-X` options for `app` to control Desktop substring in
+> unit IDs and `simple-slices` build option to opt-in slice removal and flip
+> default of `-x/-X` behavior. In v0.29.x changes will be permanent.
 
 > [!NOTE]
 > It is highly recommended to use

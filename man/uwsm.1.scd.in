@@ -401,7 +401,7 @@ Application-to-unit launcher with Desktop Entry support.
 
 	*uwsm* app [-h] [-s {*a*,*b*,*s*,_custom_.slice}] [-t {scope,service}]
 	\[-a _app_name_] [-u _unit_name_] [-d _unit_description_]
-	\[-S ] [-T] -- _application_ [_args_ ...]
+	\[-x|-X] [-S ] [-T] -- _application_ [_args_ ...]
 
 |[     *-s* {*a*,*b*,*s*,_custom_.slice}
 :< Slice selector (default: @G_SLICE_DEFAULT@):
@@ -418,6 +418,10 @@ Application-to-unit launcher with Desktop Entry support.
 |      *-t* {*scope*,*service*}
 :  Type of unit to launch (default: *scope*, can be preset by
    *UWSM_APP_UNIT_TYPE* env var).
+|      *-x*
+:  Do not insert Desktop environment name as substring into generated unit name@DEFAULT_NODE@.
+|      *-X*
+:  Insert Desktop environment name as substring into generated unit name@DEFAULT_DE@.
 |      *-a* _app_name_
 :  Override app name (a substring in unit name).
 |      *-u* _unit_name_

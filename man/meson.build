@@ -26,8 +26,12 @@ if scdoc.found()
   # default slice selector, unset in simple slices mode
   if get_option('simple-slices').allowed()
     man_conf.set('G_SLICE_DEFAULT', '*unset*')
+    man_conf.set('DEFAULT_NODE', ' (default behavior)')
+    man_conf.set('DEFAULT_DE', ' (Can be preset with *UWSM_INSERT_XSD=true*)')
   else
     man_conf.set('G_SLICE_DEFAULT', '*a*')
+    man_conf.set('DEFAULT_NODE', ' (Can be preset with *UWSM_INSERT_XSD=false*)')
+    man_conf.set('DEFAULT_DE', ' (default behavior)')
   endif
 
   # deprecated nested slices, mentioned only while they are still shipped
