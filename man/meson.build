@@ -27,10 +27,10 @@ if scdoc.found()
   if get_option('simple-slices').allowed()
     man_conf.set('G_SLICE_DEFAULT', '*unset*')
     man_conf.set('DEFAULT_NODE', ' (default behavior)')
-    man_conf.set('DEFAULT_DE', ' (Can be preset with *UWSM_INSERT_XSD=true*)')
+    man_conf.set('DEFAULT_DE', ' (can be preset with *UWSM_INSERT_XSD=true*)')
   else
     man_conf.set('G_SLICE_DEFAULT', '*a*')
-    man_conf.set('DEFAULT_NODE', ' (Can be preset with *UWSM_INSERT_XSD=false*)')
+    man_conf.set('DEFAULT_NODE', ' (can be preset with *UWSM_INSERT_XSD=false*)')
     man_conf.set('DEFAULT_DE', ' (default behavior)')
   endif
 

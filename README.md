@@ -23,13 +23,16 @@ interaction with its caveats.
 > `feat!: ...`, etc.).
 
 > [!IMPORTANT]
-> Upcoming Systemd 263 will bring tweaked defaults to all `app-*` user units,
-> solidifying their role exclusively for graphical applications. This is a good
-> occasion to simplify uwsm unit structure, deprecate `*-graphical.slice`
-> units, and remove Desktop environment name from app Unit IDs.
-> v0.28.x will add `-x/-X` options for `app` to control Desktop substring in
+> Systemd 263 brings tweaked defaults to all `app-*` user units, solidifying
+> their role exclusively for graphical applications. It also now discourages
+> use of Desktop environment/launcher/library name substring in app unit IDs.
+> This is a good occasion to simplify uwsm unit structure, deprecate
+> `*-graphical.slice` units, and shorten default template for app Unit IDs.
+> v0.28.x adds `-x/-X` options for `app` to control Desktop substring in
 > unit IDs and `simple-slices` build option to opt-in slice removal and flip
-> default of `-x/-X` behavior. In v0.29.x changes will be permanent.
+> default of `-x/-X` behavior. Distro maintainers may choose to skip the wait
+> and build with this option enabled right away at their discretion.
+> In v0.29.x changes provided by `simple-slices` will be permanent.
 
 > [!NOTE]
 > It is highly recommended to use
@@ -555,7 +558,7 @@ started in `app-graphical.slice`.
 
 To launch an app inside one of those slices, use:
 
-`uwsm app [-s a|b|s|custom.slice] [-t scope|service] -- your_app [with args]`
+`uwsm app [-s none|a|b|s|custom.slice] [-t scope|service] -- your_app [with args]`
 
 Launching desktop entries via a
 [valid ID](https://specifications.freedesktop.org/desktop-entry-spec/latest/file-naming.html#desktop-file-id)
@@ -563,7 +566,7 @@ is also supported (optionally with an
 [action ID](https://specifications.freedesktop.org/desktop-entry-spec/latest/extra-actions.html)
 appended via `:`):
 
-`uwsm app [-s a|b|s|custom.slice] [-t scope|service] -- your_app.desktop[:action] [with args]`
+`uwsm app [-s none|a|b|s|custom.slice] [-t scope|service] -- your_app.desktop[:action] [with args]`
 
 In this case args must be supported by the entry or its selected action
 according to the

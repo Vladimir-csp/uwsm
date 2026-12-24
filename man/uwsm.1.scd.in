@@ -403,8 +403,10 @@ Application-to-unit launcher with Desktop Entry support.
 	\[-a _app_name_] [-u _unit_name_] [-d _unit_description_]
 	\[-x|-X] [-S ] [-T] -- _application_ [_args_ ...]
 
-|[     *-s* {*a*,*b*,*s*,_custom_.slice}
+|[     *-s* {*none*,*a*,*b*,*s*,_custom_.slice}
 :< Slice selector (default: @G_SLICE_DEFAULT@):
+| 
+:     *none* or empty - do not set slice
 | 
 :     *a* - *app@GSLICESUFFIX@.slice*
 | 

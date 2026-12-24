@@ -18,8 +18,10 @@ daemon's side with the same parser.
 
 # OPTIONS
 
-|[ *-s* {*a*,*b*,*s*,_custom_.slice}
+|[ *-s* {*none*,*a*,*b*,*s*,_custom_.slice}
 :< Slice selector (default: @G_SLICE_DEFAULT@):
+| 
+:     *none* or empty - do not set slice
 | 
 :     *a* - *app@GSLICESUFFIX@.slice*
 | 
