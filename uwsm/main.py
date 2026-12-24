@@ -2031,7 +2031,8 @@ class Args:
                 if (
                     capture
                     and arg.startswith("-")
-                    and arg not in ["-s", "-t", "-a", "-u", "-d", "-S", "-x", "-X", "-T"]
+                    and arg
+                    not in ["-s", "-t", "-a", "-u", "-d", "-S", "-x", "-X", "-T"]
                 ):
                     pop_idx.append(idx)
             idx_shift = 0
@@ -2076,14 +2077,15 @@ class Args:
         parsers["app"].add_argument(
             "-s",
             dest="slice_name",
-            metavar="{a,b,s,custom.slice}",
+            metavar="{none,a,b,s,custom.slice}",
             help=dedent(f"""
                 Slice selector:\n
+                  - {Styles.under}none{Styles.reset} or empty: do not set slice\n
                   - {Styles.under}a{Styles.reset}pp{GSLICESUFFIX}.slice\n
                   - {Styles.under}b{Styles.reset}ackground{GSLICESUFFIX}.slice\n
                   - {Styles.under}s{Styles.reset}ession{GSLICESUFFIX}.slice\n
                   - custom by full name\n
-                (default: {"unset" if SIMPLE_SLICES else "a"})
+                (default: {"none" if SIMPLE_SLICES else "a"})
                 """),
             default="" if SIMPLE_SLICES else "a",
         )
@@ -2125,13 +2127,13 @@ class Args:
             default=insert_xsd_default,
             help="Do not insert Desktop environment name as substring into generated unit name"
             + (
-                ". Also can be preset with UWSM_INSERT_XSD=false."
+                " (can be preset with UWSM_INSERT_XSD=false)."
                 if insert_xsd_default and not insert_xsd_preset
                 else (
                     " (default behavior)."
                     if not insert_xsd_default and not insert_xsd_preset
                     else (
-                        " (Was preset by UWSM_INSERT_XSD=false)."
+                        " (was preset by UWSM_INSERT_XSD=false)."
                         if not insert_xsd_default and insert_xsd_preset
                         else "."
                     )
@@ -2145,13 +2147,13 @@ class Args:
             default=insert_xsd_default,
             help=f"Insert Desktop environment name as substring into generated unit name"
             + (
-                ". Also can be preset with UWSM_INSERT_XSD=true."
+                " (can be preset with UWSM_INSERT_XSD=true)."
                 if not insert_xsd_default and not insert_xsd_preset
                 else (
                     " (default behavior)."
                     if insert_xsd_default and not insert_xsd_preset
                     else (
-                        " (Was preset by UWSM_INSERT_XSD=true)."
+                        " (was preset by UWSM_INSERT_XSD=true)."
                         if insert_xsd_default and insert_xsd_preset
                         else "."
                     )
@@ -3716,9 +3718,9 @@ def app(
         slice_name = f"background{GSLICESUFFIX}.slice"
     elif slice_name == "s":
         slice_name = f"session{GSLICESUFFIX}.slice"
-    elif slice_name == "":
+    elif slice_name in ["", "none"]:
         # empty, will omit argument
-        pass
+        slice_name = ""
     elif slice_name.endswith(".slice") and len(slice_name) > len(".slice"):
         # slice_name = slice_name
         pass
