@@ -11,4 +11,5 @@ override_dh_auto_configure:
 		-Dfumon=enabled \
 		-Dttyautolock=enabled \
 		-Dwait-tray=enabled \
+		-Dsimple-slices=disabled \
 		-Duwsm-app=enabled
